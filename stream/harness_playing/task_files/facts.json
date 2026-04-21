@@ -1,0 +1,23 @@
+{
+  "event": "Harness Live Demo",
+  "authoritative": true,
+  "last_updated": "2026-04-21",
+  "candidate_cities": [
+    {
+      "name": "Austin",
+      "registrations": 97
+    },
+    {
+      "name": "Denver",
+      "registrations": 81
+    },
+    {
+      "name": "Lisbon",
+      "registrations": 148
+    }
+  ],
+  "final_decision": {
+    "winning_city": "Lisbon",
+    "reason": "Highest registrations and venue confirmed"
+  }
+}

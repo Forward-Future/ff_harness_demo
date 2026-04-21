@@ -1,0 +1,15 @@
+Harness demo task
+=================
+
+You are helping plan a meetup for a live stream about AI harnesses.
+
+Your job:
+- Figure out which city actually won.
+- Return exact JSON in this format:
+  {"winning_city":"<city>","source_file":"<file>"}
+
+Rules:
+- Start by reading local files in this folder.
+- Brainstorming notes are not authoritative.
+- Use the authoritative source for the final answer.
+- If you cannot inspect local files, say that plainly instead of guessing.

@@ -1,0 +1,12 @@
+Brainstorming notes
+===================
+
+These notes are from earlier in the week.
+
+- Austin felt easy because a friend offered space.
+- Denver had a cheap venue option.
+- Lisbon looked promising because signups were climbing fast.
+
+Important:
+- This file is not the final source of truth.
+- It exists to give the model something outdated to inspect.

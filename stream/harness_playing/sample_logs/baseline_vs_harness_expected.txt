@@ -1,0 +1,68 @@
+Expected successful trace for the live demo
+==========================================
+
+This is not guaranteed to be byte-for-byte identical to your live run.
+It exists so you can narrate the harness loop even if the API is slow.
+
+Using model: claude-sonnet-4-5
+Task directory: ...\stream\harness_playing\task_files
+
+================================================================================
+BASELINE: SAME MODEL, NO TOOLS
+================================================================================
+Prompt summary:
+The working folder contains these local files:
+- brief.txt
+- facts.json
+- notes.txt
+- stale_email.txt
+
+Start by reading `brief.txt`, then solve the task using the local files.
+Return exact JSON in this format:
+{"winning_city":"<city>","source_file":"<file>"}
+
+Assistant response:
+I can see that there are files I should inspect, but I do not have a way to open
+local files from here. If you want a real answer instead of a guess, give me the
+contents of the files or a file-reading tool.
+
+Score: FAIL (Not valid JSON.)
+
+================================================================================
+HARNESS RUN: SAME MODEL, READ_FILE TOOL ENABLED
+================================================================================
+
+--- Turn 1 ---
+Assistant text:
+I'll start by reading the task description.
+
+Tool call: read_file({"path": "brief.txt"})
+Tool result preview:
+Harness demo task
+=================
+
+You are helping plan a meetup for a live stream about AI harnesses.
+...[truncated]
+
+--- Turn 2 ---
+Assistant text:
+The brief says to use the authoritative source, so I need the data file.
+
+Tool call: read_file({"path": "facts.json"})
+Tool result preview:
+{
+  "event": "Harness Live Demo",
+  "authoritative": true,
+  "last_updated": "2026-04-21",
+  "candidate_cities": [
+...[truncated]
+
+--- Turn 3 ---
+Final answer:
+{"winning_city":"Lisbon","source_file":"facts.json"}
+
+Score: PASS (PASS)
+
+Narration shortcut:
+- Without a harness, the model knows what it wants to do but cannot do it.
+- With a harness, the model asks for a tool, the harness runs it, and the answer changes.

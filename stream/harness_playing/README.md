@@ -1,0 +1,214 @@
+# Harness Building/Playing
+
+This folder is a self-contained live segment for teaching what a model harness is.
+
+The segment proves one simple idea:
+
+> Same model, same task, different wrapper, different result.
+
+Use it when you want to build the concept live, not just define it.
+
+## Why this version works on stream
+
+- The task is tiny and visual.
+- The scratch harness is small enough to explain line by line.
+- The `inspect-ai` version gives you a clean viewer for the exact same loop.
+- The task is evergreen because it teaches the mechanism, not a product UI.
+
+## Files in this demo
+
+- `task_files/brief.txt`: the task definition the model should read first
+- `task_files/notes.txt`: non-authoritative brainstorming
+- `task_files/stale_email.txt`: stale evidence
+- `task_files/facts.json`: the authoritative answer
+- `from_scratch_harness.py`: the tiny hand-built harness
+- `inspect_trace_demo.py`: the same task packaged for `inspect-ai`
+- `fallback_notes.md`: rescue plan if the live run gets weird
+- `sample_logs/baseline_vs_harness_expected.txt`: a pre-written trace you can read from if needed
+
+## One-time setup
+
+These commands use PowerShell.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install anthropic inspect-ai
+$env:ANTHROPIC_API_KEY = "your-key"
+$env:HARNESS_MODEL = "claude-sonnet-4-5"
+```
+
+If the model name changes over time, swap in any current tool-calling model you trust.
+
+## Before you go live
+
+Have these open in advance:
+
+- `stream/harness_playing/task_files/brief.txt`
+- `stream/harness_playing/from_scratch_harness.py`
+- `stream/harness_playing/inspect_trace_demo.py`
+- one terminal in the repo root
+- one browser tab ready for `inspect view`
+
+## Live run of show
+
+### Step 1: Set up the problem
+
+Open `brief.txt`, then quickly show the other files in `task_files/`.
+
+If you want a terminal command for the file list:
+
+```powershell
+Get-ChildItem .\stream\harness_playing\task_files\
+```
+
+What to say:
+
+- "There is a real answer in this folder, but the model does not get local file access for free."
+- "One file is authoritative. The others are noise."
+- "That difference between having a brain and having hands is the whole demo."
+
+What the audience should understand:
+
+- The answer exists outside the prompt.
+- The model needs a harness if it is going to inspect the local environment.
+
+### Step 2: Run the naked model first
+
+Run:
+
+```powershell
+python .\stream\harness_playing\from_scratch_harness.py --mode baseline
+```
+
+What to say:
+
+- "I did not change the model. I only removed the harness."
+- "If it refuses, that is actually the correct behavior."
+- "It knows there are files, but it cannot open them."
+
+What to point at:
+
+- The prompt says there are files.
+- The answer fails because no tool is available.
+- The score fails.
+
+Teaching line:
+
+> A raw model is just text in, text out. It does not touch your machine by itself.
+
+### Step 3: Open the scratch harness and explain it in five chunks
+
+Open `from_scratch_harness.py` and scroll in this order.
+
+1. `build_user_prompt()`
+   - Say: "This is the same task as before. I am not changing the challenge."
+2. `TOOLS`
+   - Say: "This is the contract. The model can ask for `read_file`, but it still cannot run code itself."
+3. `read_file_tool()`
+   - Say: "The harness is the thing that touches the filesystem. Not the model."
+4. `run_harness()`
+   - Say: "This while loop is the harness. Model response, tool request, tool execution, tool result, repeat."
+5. `score_answer()`
+   - Say: "A harness can also judge whether the output followed the rules."
+
+Keep this section moving. You are teaching shape, not every line.
+
+### Step 4: Run the harnessed version
+
+Run:
+
+```powershell
+python .\stream\harness_playing\from_scratch_harness.py --mode harness
+```
+
+What to say as the trace appears:
+
+- "Turn one: the model asks for a tool."
+- "Notice that the tool call is just structured output."
+- "Then the harness runs the tool and feeds the result back as another message."
+- "That loop is the harness."
+
+Expected flow:
+
+1. The model reads `brief.txt`.
+2. It realizes it needs the authoritative file.
+3. It reads `facts.json`.
+4. It returns the final JSON.
+5. The scorer marks the run as a pass.
+
+Teaching line:
+
+> The model did not become smarter. The environment became richer.
+
+### Step 5: Show the before/after in one sentence
+
+If you want a compact replay, run:
+
+```powershell
+python .\stream\harness_playing\from_scratch_harness.py --mode both
+```
+
+What to say:
+
+- "Same model."
+- "Same task."
+- "Only the wrapper changed."
+- "That wrapper changed the outcome."
+
+### Step 6: Replay the same idea in a trace viewer
+
+Run the eval:
+
+```powershell
+inspect eval .\stream\harness_playing\inspect_trace_demo.py --model anthropic/claude-sonnet-4-5 --log-dir .\stream\harness_playing\logs
+```
+
+Open the viewer:
+
+```powershell
+inspect view --log-dir .\stream\harness_playing\logs
+```
+
+What to click through in the viewer:
+
+1. The system message
+2. The user task
+3. The `read_file` tool call
+4. The tool result
+5. The final answer
+6. The scorer result
+
+What to say:
+
+- "This is the same loop, just packaged in a framework."
+- "The viewer makes the harness visible."
+- "A harness is not only the prompt. It is the runtime around the model."
+
+Important note for the audience:
+
+- The scorer in this demo is intentionally tiny.
+- It only checks for the winning city so the trace stays easy to explain.
+- In a real eval harness, you would likely use a structured scorer.
+
+### Step 7: Land the lesson
+
+Close with something close to this:
+
+> If you are not the model, you are the harness.  
+> The harness decides what the model can see, what tools it can use, how long it can loop, and how success gets judged.
+
+## Suggested pacing for a 25+ minute segment
+
+- 2 minutes: show the files and frame the problem
+- 3 minutes: run the baseline and explain the failure
+- 8 minutes: walk the scratch harness code
+- 5 minutes: run the harness and narrate the loop
+- 5 minutes: run `inspect-ai` and click through the viewer
+- 2 minutes: recap and connect back to other products
+
+## A clean bridge back to the rest of your stream
+
+After this segment, you can say:
+
+> Now that you have seen a harness in its smallest useful form, the rest of the products make more sense. Cursor, Claude Code, Codex, and friends are not just models. They are models plus harness decisions.
