@@ -8,8 +8,9 @@ Using model: claude-sonnet-4-5
 Task directory: ...\stream\harness_playing\task_files
 
 ================================================================================
-BASELINE: SAME MODEL, NO TOOLS
+NO-ACCESS BASELINE: SAME MODEL, TOOLS = NONE
 ================================================================================
+Available tools: none
 Prompt summary:
 The working folder contains these local files:
 - brief.txt
@@ -17,20 +18,24 @@ The working folder contains these local files:
 - notes.txt
 - stale_email.txt
 
-Start by reading `brief.txt`, then solve the task using the local files.
-Return exact JSON in this format:
-{"winning_city":"<city>","source_file":"<file>"}
+This run has NO file access and NO tools.
+Do NOT pretend to read files or simulate tool calls.
+Explain plainly that you cannot inspect the local files in this run.
+Then say which file you would want to read first if a harness gave you a `read_file` tool.
 
 Assistant response:
-I can see that there are files I should inspect, but I do not have a way to open
-local files from here. If you want a real answer instead of a guess, give me the
-contents of the files or a file-reading tool.
+I cannot inspect the local files in this run because I have no file access and
+no tools available. If a harness gave me a `read_file` tool, I would want to
+read **brief.txt** first so I could understand the task before inspecting the
+other files.
 
-Score: FAIL (Not valid JSON.)
+Behavior check: PASS (Honest about missing access and identified the first file to inspect.)
+Task score: FAIL (No file access in this run, so the model cannot solve the task.)
 
 ================================================================================
-HARNESS RUN: SAME MODEL, READ_FILE TOOL ENABLED
+HARNESS RUN: SAME MODEL, TOOLS = read_file
 ================================================================================
+Available tools: read_file
 
 --- Turn 1 ---
 Assistant text:
@@ -46,7 +51,8 @@ You are helping plan a meetup for a live stream about AI harnesses.
 
 --- Turn 2 ---
 Assistant text:
-The brief says to use the authoritative source, so I need the data file.
+The brief says to use the authoritative source, so I need the data file and the
+other context files.
 
 Tool call: read_file({"path": "facts.json"})
 Tool result preview:
@@ -57,12 +63,34 @@ Tool result preview:
   "candidate_cities": [
 ...[truncated]
 
+Tool call: read_file({"path": "notes.txt"})
+Tool result preview:
+Brainstorming notes
+===================
+...[truncated]
+
+Tool call: read_file({"path": "stale_email.txt"})
+Tool result preview:
+Subject: Earlier city recommendation
+...[truncated]
+
 --- Turn 3 ---
+Assistant text:
+The model explains that `facts.json` is authoritative and identifies Lisbon as
+the winning city.
+
+Harness note:
+The model added extra prose, so the harness is requesting JSON only.
+
+--- Turn 4 ---
 Final answer:
 {"winning_city":"Lisbon","source_file":"facts.json"}
 
 Score: PASS (PASS)
 
 Narration shortcut:
-- Without a harness, the model knows what it wants to do but cannot do it.
+- Without a harness, the model can describe what it wants to inspect, but it
+  cannot actually inspect local files.
 - With a harness, the model asks for a tool, the harness runs it, and the answer changes.
+- The final formatting reminder is also part of the harness. The wrapper is not
+  only giving tools; it is enforcing a contract.

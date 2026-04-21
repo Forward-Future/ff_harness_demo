@@ -1,6 +1,6 @@
 # Run This
 
-If you are Matt and you just want to run the demo with as little thinking as possible, use this file.
+If you want the easiest possible version of the demo, use this file.
 
 This demo proves one thing:
 
@@ -37,8 +37,6 @@ $env:ANTHROPIC_API_KEY = "paste-key-here"
 $env:HARNESS_MODEL = "claude-sonnet-4-5"
 ```
 
-If setup works, stop here and start the demo.
-
 ## Step 2: Show the problem
 
 Paste this:
@@ -52,34 +50,52 @@ Say this:
 
 > There is a real answer in this folder, but the model does not get local file access for free.
 
-What you are showing:
+What the audience should notice:
 
 - there are multiple local files
-- one of them contains the real answer
+- one file is authoritative
 - the model will need a harness to inspect them
 
-## Step 3: Run the naked model
+## Step 3: Run the honest no-access baseline
 
 Paste this:
 
 ```powershell
-python .\stream\harness_playing\from_scratch_harness.py --mode baseline
+python .\stream\harness_playing\from_scratch_harness.py --mode no_access
 ```
 
 Say this:
 
-> Same task, same model, no harness.
+> Same task. Same model. Tools set to none.
 
 What should happen:
 
-- the model says it cannot inspect local files, or
-- the model guesses
+- the script prints `Available tools: none`
+- the model says it cannot inspect the local files in this run
+- the behavior check passes
+- the task still fails because there is no file access
 
-Either outcome is fine.
+Say this after it finishes:
 
-What matters:
+> This is the clean baseline. The model can be honest about what it cannot do.
 
-> Without a harness, the model cannot reliably inspect the local environment.
+## Optional Step 3b: Show intent without capability
+
+If you want one extra beat before the real harness, paste this:
+
+```powershell
+python .\stream\harness_playing\from_scratch_harness.py --mode plan
+```
+
+What this mode does:
+
+- the model still has no tools
+- it says which file it would inspect first and why
+- this shows that intent is not the same thing as capability
+
+Say this:
+
+> The model can describe what it wants to inspect, but it still cannot touch the files until the harness gives it a tool.
 
 ## Step 4: Show the harness code quickly
 
@@ -87,11 +103,11 @@ Open `stream/harness_playing/from_scratch_harness.py`.
 
 Only point at these five things:
 
-1. `build_user_prompt()`
-2. `TOOLS`
-3. `read_file_tool()`
-4. `run_harness()`
-5. `score_answer()`
+1. `build_no_access_prompt()`
+2. `build_user_prompt()`
+3. `TOOLS`
+4. `read_file_tool()`
+5. `run_harness()`
 
 Say this:
 
@@ -103,7 +119,7 @@ Then say this:
 
 Do not over-explain the code.
 
-## Step 5: Run the harnessed model
+## Step 5: Run the real harness
 
 Paste this:
 
@@ -117,12 +133,19 @@ Say this while it runs:
 
 What should happen:
 
-1. the model reads `brief.txt`
-2. the model asks for `facts.json`
-3. the final answer becomes `{"winning_city":"Lisbon","source_file":"facts.json"}`
-4. the score passes
+1. the script prints `Available tools: read_file`
+2. the model reads `brief.txt`
+3. the model asks for `facts.json`
+4. the final answer becomes `{"winning_city":"Lisbon","source_file":"facts.json"}`
+5. the score passes
 
-Say this after it finishes:
+If the harness prints a note about JSON formatting, that is okay.
+
+Say this:
+
+> That extra note is also part of the harness. It is enforcing the output contract.
+
+Then say this:
 
 > Same model. Different wrapper. Different outcome.
 
@@ -132,7 +155,7 @@ Paste this:
 
 ```powershell
 inspect eval .\stream\harness_playing\inspect_trace_demo.py --model anthropic/claude-sonnet-4-5 --log-dir .\stream\harness_playing\logs
-inspect view --log-dir .\stream\harness_playing\logs
+inspect view start --log-dir .\stream\harness_playing\logs
 ```
 
 In the viewer, click through these in order:
@@ -166,8 +189,6 @@ Open this file:
 
 Then narrate from it instead.
 
-That file is the backup.
-
 ## The shortest version
 
 If you want the fast version, only do these:
@@ -181,8 +202,8 @@ $env:ANTHROPIC_API_KEY = "paste-key-here"
 $env:HARNESS_MODEL = "claude-sonnet-4-5"
 Get-ChildItem .\stream\harness_playing\task_files\
 Get-Content .\stream\harness_playing\task_files\brief.txt
-python .\stream\harness_playing\from_scratch_harness.py --mode baseline
+python .\stream\harness_playing\from_scratch_harness.py --mode no_access
 python .\stream\harness_playing\from_scratch_harness.py --mode harness
 inspect eval .\stream\harness_playing\inspect_trace_demo.py --model anthropic/claude-sonnet-4-5 --log-dir .\stream\harness_playing\logs
-inspect view --log-dir .\stream\harness_playing\logs
+inspect view start --log-dir .\stream\harness_playing\logs
 ```

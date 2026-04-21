@@ -2,14 +2,23 @@
 
 Use this file if the live demo gets slow, weird, or too verbose.
 
-## If the baseline guesses instead of refusing
+## If the no-access baseline is very short
 
 That is still useful.
 
 Say:
 
-- "This is exactly the risk of a naked model. It either refuses because it cannot see the files, or it guesses."
-- "Either way, the problem is the same: no harness means no reliable access to the environment."
+- "That is still the right lesson."
+- "Without a harness, the model cannot actually inspect the local environment."
+
+## If the no-access baseline still tries to simulate file reads
+
+That is still useful.
+
+Say:
+
+- "This is exactly why we are showing the harness."
+- "Talking about file access is not the same thing as having file access."
 
 ## If the harness reads the wrong file first
 
@@ -49,7 +58,7 @@ Say:
 
 If you need to compress everything into a few minutes:
 
-1. Run the baseline.
+1. Run the no-access baseline.
 2. Run the harness.
 3. Read the one sentence: "Same model, same task, different wrapper, different result."
 4. Skip the viewer if needed.

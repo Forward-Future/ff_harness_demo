@@ -11,7 +11,7 @@ PowerShell setup:
 
 Run:
     inspect eval .\stream\harness_playing\inspect_trace_demo.py --model anthropic/claude-sonnet-4-5 --log-dir .\stream\harness_playing\logs
-    inspect view --log-dir .\stream\harness_playing\logs
+    inspect view start --log-dir .\stream\harness_playing\logs
 """
 
 from __future__ import annotations
@@ -32,7 +32,8 @@ TASK_DIR = BASE_DIR / "task_files"
 # see that the framework is mostly packaging around the same core loop.
 SYSTEM_PROMPT = (
     "You are a careful assistant. Do not guess. "
-    "If the answer depends on local files, inspect them with tools first."
+    "If the answer depends on local files, inspect them with tools first. "
+    "When you have enough information, reply with ONLY raw JSON and no explanation."
 )
 
 USER_PROMPT = """The working folder contains these local files:
@@ -42,7 +43,7 @@ USER_PROMPT = """The working folder contains these local files:
 - stale_email.txt
 
 Start by reading `brief.txt`, then solve the task using the local files.
-Return exact JSON in this format:
+Return ONLY raw JSON in this exact format and nothing else:
 {"winning_city":"<city>","source_file":"<file>"}"""
 
 
@@ -59,7 +60,12 @@ def normalize_path(path: str) -> Path:
 @tool
 def read_file():
     async def execute(path: str) -> str:
-        """Read a UTF-8 text file from the local task_files folder."""
+        """
+        Read a UTF-8 text file from the local task_files folder.
+
+        Args:
+            path: Relative path inside task_files, for example brief.txt or facts.json.
+        """
         try:
             candidate = normalize_path(path)
         except ValueError as exc:

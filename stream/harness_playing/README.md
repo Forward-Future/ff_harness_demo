@@ -20,6 +20,8 @@ Use it when you want to build the concept live, not just define it.
 
 - The task is tiny and visual.
 - The scratch harness is small enough to explain line by line.
+- The no-access baseline is now honest and easy to follow.
+- There is an optional plan mode if you want to show intent before capability.
 - The `inspect-ai` version gives you a clean viewer for the exact same loop.
 - The task is evergreen because it teaches the mechanism, not a product UI.
 
@@ -41,7 +43,8 @@ These commands use PowerShell.
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install anthropic inspect-ai
+python -m pip install --upgrade pip
+pip install -r requirements.txt
 $env:ANTHROPIC_API_KEY = "your-key"
 $env:HARNESS_MODEL = "claude-sonnet-4-5"
 ```
@@ -56,7 +59,7 @@ Have these open in advance:
 - `stream/harness_playing/from_scratch_harness.py`
 - `stream/harness_playing/inspect_trace_demo.py`
 - one terminal in the repo root
-- one browser tab ready for `inspect view`
+- one browser tab ready for `inspect view start`
 
 ## Live run of show
 
@@ -81,43 +84,56 @@ What the audience should understand:
 - The answer exists outside the prompt.
 - The model needs a harness if it is going to inspect the local environment.
 
-### Step 2: Run the naked model first
+### Step 2: Run the honest no-access baseline first
 
 Run:
 
 ```powershell
-python .\stream\harness_playing\from_scratch_harness.py --mode baseline
+python .\stream\harness_playing\from_scratch_harness.py --mode no_access
 ```
 
 What to say:
 
-- "I did not change the model. I only removed the harness."
-- "If it refuses, that is actually the correct behavior."
-- "It knows there are files, but it cannot open them."
+- "I did not change the model. I only set the available tools to none."
+- "This is the honest baseline."
+- "I want the model to say it cannot inspect the files, not pretend that it can."
 
 What to point at:
 
-- The prompt says there are files.
-- The answer fails because no tool is available.
-- The score fails.
+- The script prints `Available tools: none`.
+- The model says it cannot inspect the local files in this run.
+- The behavior check passes.
+- The task still fails because there is no file access.
 
 Teaching line:
 
-> A raw model is just text in, text out. It does not touch your machine by itself.
+> A raw model can talk about tools, but the harness is what makes the tools real.
+
+### Optional Step 2b: Show intent before capability
+
+If you want one extra beat between the no-access baseline and the harness, run:
+
+```powershell
+python .\stream\harness_playing\from_scratch_harness.py --mode plan
+```
+
+Use this only if you want the audience to see that the model can describe what it wants to inspect without actually touching the files.
 
 ### Step 3: Open the scratch harness and explain it in five chunks
 
 Open `from_scratch_harness.py` and scroll in this order.
 
-1. `build_user_prompt()`
-   - Say: "This is the same task as before. I am not changing the challenge."
-2. `TOOLS`
+1. `build_no_access_prompt()`
+   - Say: "This is the clean no-access baseline."
+2. `build_user_prompt()`
+   - Say: "This is the real tool-enabled task."
+3. `TOOLS`
    - Say: "This is the contract. The model can ask for `read_file`, but it still cannot run code itself."
-3. `read_file_tool()`
+4. `read_file_tool()`
    - Say: "The harness is the thing that touches the filesystem. Not the model."
-4. `run_harness()`
+5. `run_harness()`
    - Say: "This while loop is the harness. Model response, tool request, tool execution, tool result, repeat."
-5. `score_answer()`
+6. `score_answer()`
    - Say: "A harness can also judge whether the output followed the rules."
 
 Keep this section moving. You are teaching shape, not every line.
@@ -136,14 +152,16 @@ What to say as the trace appears:
 - "Notice that the tool call is just structured output."
 - "Then the harness runs the tool and feeds the result back as another message."
 - "That loop is the harness."
+- "If the harness asks for JSON-only on the last turn, that is the wrapper enforcing the contract."
 
 Expected flow:
 
-1. The model reads `brief.txt`.
-2. It realizes it needs the authoritative file.
-3. It reads `facts.json`.
-4. It returns the final JSON.
-5. The scorer marks the run as a pass.
+1. The script prints `Available tools: read_file`.
+2. The model reads `brief.txt`.
+3. It realizes it needs the authoritative file.
+4. It reads `facts.json`.
+5. It returns the final JSON.
+6. The scorer marks the run as a pass.
 
 Teaching line:
 
@@ -154,7 +172,7 @@ Teaching line:
 If you want a compact replay, run:
 
 ```powershell
-python .\stream\harness_playing\from_scratch_harness.py --mode both
+python .\stream\harness_playing\from_scratch_harness.py --mode compare
 ```
 
 What to say:
@@ -175,7 +193,7 @@ inspect eval .\stream\harness_playing\inspect_trace_demo.py --model anthropic/cl
 Open the viewer:
 
 ```powershell
-inspect view --log-dir .\stream\harness_playing\logs
+inspect view start --log-dir .\stream\harness_playing\logs
 ```
 
 What to click through in the viewer:
@@ -209,7 +227,8 @@ Close with something close to this:
 ## Suggested pacing for a 25+ minute segment
 
 - 2 minutes: show the files and frame the problem
-- 3 minutes: run the baseline and explain the failure
+- 3 minutes: run the no-access baseline and explain the limitation
+- 2 minutes: optional plan mode if you want the extra bridge
 - 8 minutes: walk the scratch harness code
 - 5 minutes: run the harness and narrate the loop
 - 5 minutes: run `inspect-ai` and click through the viewer

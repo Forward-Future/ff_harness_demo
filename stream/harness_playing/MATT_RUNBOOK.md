@@ -78,43 +78,65 @@ What the audience should notice:
 - The answer exists outside the prompt.
 - The model will need some kind of runtime help to inspect local files.
 
-### Step 2: Run the same model with no harness
+### Step 2: Run the honest no-access baseline
 
 Run:
 
 ```powershell
-python .\stream\harness_playing\from_scratch_harness.py --mode baseline
+python .\stream\harness_playing\from_scratch_harness.py --mode no_access
 ```
 
 What Matt says:
 
-- "This is the raw model run."
-- "Same task, same model, but no file-reading tool."
-- "If it refuses or guesses, both outcomes prove the point."
+- "This is the clean baseline."
+- "Same task, same model, but tools are set to none."
+- "I want the model to be honest about what it cannot do."
 
 What the audience should notice:
 
-- The model knows there are files.
-- It still cannot actually inspect them.
-- The run fails the score.
+- The script prints `Available tools: none`.
+- The model says it cannot inspect the local files in this run.
+- The behavior check passes.
+- The task still fails because there is no access.
 
 One-line takeaway:
 
-> A model by itself is text in, text out.
+> Without a harness, the model cannot touch the local environment.
+
+### Optional Step 2b: Show intent without capability
+
+If Matt wants an extra bridge between the baseline and the harness, run:
+
+```powershell
+python .\stream\harness_playing\from_scratch_harness.py --mode plan
+```
+
+What Matt says:
+
+- "The model can describe what it wants to inspect."
+- "But wanting a tool is not the same thing as having a tool."
+
+What the audience should notice:
+
+- The model gives a plan.
+- It still does not actually read any local file.
+- This makes the tool handoff more visually obvious in the next step.
 
 ### Step 3: Show the harness code briefly
 
 Open `stream/harness_playing/from_scratch_harness.py` and scroll to these parts in this order:
 
-1. `build_user_prompt()`
-2. `TOOLS`
-3. `read_file_tool()`
-4. `run_harness()`
-5. `score_answer()`
+1. `build_no_access_prompt()`
+2. `build_user_prompt()`
+3. `TOOLS`
+4. `read_file_tool()`
+5. `run_harness()`
 
 What Matt says:
 
-- "I am not changing the task. I am changing the wrapper around the model."
+- "I am not changing the model. I am changing the wrapper around the model."
+- "This prompt is the no-access baseline."
+- "This prompt is the real tool-enabled run."
 - "The tool definition is the contract."
 - "The model never touches the filesystem directly. The harness does."
 - "This loop is the whole trick: model asks for a tool, harness runs it, harness gives the result back."
@@ -139,10 +161,16 @@ What Matt says while it runs:
 
 What the audience should notice:
 
-1. The model reads `brief.txt`.
-2. The model then asks for `facts.json`.
-3. The final answer becomes `{"winning_city":"Lisbon","source_file":"facts.json"}`.
-4. The run now passes.
+1. The script prints `Available tools: read_file`.
+2. The model reads `brief.txt`.
+3. The model then asks for `facts.json`.
+4. The final answer becomes `{"winning_city":"Lisbon","source_file":"facts.json"}`.
+5. The run now passes.
+
+If the script prints a note about JSON formatting, Matt should say:
+
+- "That is the harness enforcing the output contract."
+- "The wrapper is not only giving tools; it is also shaping the final behavior."
 
 One-line takeaway:
 
@@ -157,10 +185,10 @@ Matt should say this directly:
 If he wants the before-and-after in one terminal command, run:
 
 ```powershell
-python .\stream\harness_playing\from_scratch_harness.py --mode both
+python .\stream\harness_playing\from_scratch_harness.py --mode compare
 ```
 
-That command is optional. The baseline run plus harness run are the main event.
+That command is optional. The no-access run plus harness run are the main event.
 
 ### Step 6: Show the same idea in a viewer
 
@@ -173,7 +201,7 @@ inspect eval .\stream\harness_playing\inspect_trace_demo.py --model anthropic/cl
 Then run:
 
 ```powershell
-inspect view --log-dir .\stream\harness_playing\logs
+inspect view start --log-dir .\stream\harness_playing\logs
 ```
 
 What Matt clicks on in the viewer:
@@ -203,22 +231,22 @@ Matt closes with this:
 If Matt wants the compressed version:
 
 1. Show `brief.txt`
-2. Run baseline
+2. Run the no-access baseline
 3. Run harness
 4. Say "same model, different wrapper, different result"
 5. Skip the viewer if time is short
 
 ## If anything goes wrong
 
-### If the model refuses in the baseline
+### If the no-access baseline is very short
 
-That is fine. That still proves the point.
+That is fine. A short answer still proves the point.
 
-### If the model guesses in the baseline
+### If the no-access baseline still tries to simulate file reads
 
-That is also fine. Say:
+Say:
 
-> Without a harness, the model either refuses or guesses. Neither is reliable file access.
+> This is exactly why we are showing the harness. The model can talk about file access, but the harness is what makes file access real.
 
 ### If the harness run is slow
 
@@ -245,8 +273,8 @@ $env:ANTHROPIC_API_KEY = "paste-key-here"
 $env:HARNESS_MODEL = "claude-sonnet-4-5"
 Get-ChildItem .\stream\harness_playing\task_files\
 Get-Content .\stream\harness_playing\task_files\brief.txt
-python .\stream\harness_playing\from_scratch_harness.py --mode baseline
+python .\stream\harness_playing\from_scratch_harness.py --mode no_access
 python .\stream\harness_playing\from_scratch_harness.py --mode harness
 inspect eval .\stream\harness_playing\inspect_trace_demo.py --model anthropic/claude-sonnet-4-5 --log-dir .\stream\harness_playing\logs
-inspect view --log-dir .\stream\harness_playing\logs
+inspect view start --log-dir .\stream\harness_playing\logs
 ```
