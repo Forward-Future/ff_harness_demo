@@ -2,6 +2,14 @@
 
 This folder is a self-contained live segment for teaching what a model harness is.
 
+If you only want the simplest operator instructions, start with:
+
+- `stream/harness_playing/RUN_THIS.md`
+
+If you want the slightly more detailed operator version, use:
+
+- `stream/harness_playing/MATT_RUNBOOK.md`
+
 The segment proves one simple idea:
 
 > Same model, same task, different wrapper, different result.
